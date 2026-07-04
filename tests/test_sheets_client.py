@@ -9,7 +9,7 @@ class FakeWorksheet:
     def get_all_records(self):
         return self._records
 
-    def update(self, range_name, values):
+    def update(self, values, range_name):
         self.updates.append((range_name, values))
 
 

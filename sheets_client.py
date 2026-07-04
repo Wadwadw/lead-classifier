@@ -25,4 +25,4 @@ def write_classification(worksheet, row_index: int, industry: str, priority: str
     start = gspread.utils.rowcol_to_a1(row_index, industry_col)
     end = gspread.utils.rowcol_to_a1(row_index, priority_col)
     range_name = f"{start}:{end}"
-    worksheet.update(range_name, [[industry, priority]])
+    worksheet.update([[industry, priority]], range_name)
