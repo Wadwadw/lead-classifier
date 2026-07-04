@@ -12,8 +12,8 @@ class FakeWorksheet:
     def get_all_records(self):
         return self._records
 
-    def update_cell(self, row, col, value):
-        self.written.append((row, col, value))
+    def update(self, range_name, values):
+        self.written.append((range_name, values))
 
 
 def test_process_all_leads_classifies_every_unprocessed_row(monkeypatch):
@@ -31,7 +31,10 @@ def test_process_all_leads_classifies_every_unprocessed_row(monkeypatch):
     result = process_all_leads(ws, client)
 
     assert result == {"processed": 2, "skipped": 0}
-    assert ws.written == [(2, 4, "IT"), (2, 5, "high"), (3, 4, "IT"), (3, 5, "high")]
+    assert ws.written == [
+        ("D2:E2", [["IT", "high"]]),
+        ("D3:E3", [["IT", "high"]]),
+    ]
 
 
 def test_process_all_leads_skips_row_on_classification_error(monkeypatch, capsys):
@@ -51,5 +54,5 @@ def test_process_all_leads_skips_row_on_classification_error(monkeypatch, capsys
     result = process_all_leads(ws, client)
 
     assert result == {"processed": 1, "skipped": 1}
-    assert ws.written == [(3, 4, "Retail"), (3, 5, "medium")]
+    assert ws.written == [("D3:E3", [["Retail", "medium"]])]
     assert "A" in capsys.readouterr().out  # logged which row was skipped

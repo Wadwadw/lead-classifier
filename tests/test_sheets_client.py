@@ -9,8 +9,8 @@ class FakeWorksheet:
     def get_all_records(self):
         return self._records
 
-    def update_cell(self, row, col, value):
-        self.updates.append((row, col, value))
+    def update(self, range_name, values):
+        self.updates.append((range_name, values))
 
 
 def test_get_unprocessed_rows_skips_classified_rows():
@@ -32,4 +32,4 @@ def test_write_classification_updates_correct_cells():
 
     write_classification(ws, row_index=5, industry="IT", priority="high")
 
-    assert ws.updates == [(5, 4, "IT"), (5, 5, "high")]
+    assert ws.updates == [("D5:E5", [["IT", "high"]])]

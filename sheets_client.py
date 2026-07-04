@@ -22,5 +22,7 @@ def get_unprocessed_rows(worksheet):
 
 def write_classification(worksheet, row_index: int, industry: str, priority: str,
                           industry_col: int = 4, priority_col: int = 5) -> None:
-    worksheet.update_cell(row_index, industry_col, industry)
-    worksheet.update_cell(row_index, priority_col, priority)
+    start = gspread.utils.rowcol_to_a1(row_index, industry_col)
+    end = gspread.utils.rowcol_to_a1(row_index, priority_col)
+    range_name = f"{start}:{end}"
+    worksheet.update(range_name, [[industry, priority]])
