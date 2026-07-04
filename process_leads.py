@@ -1,12 +1,16 @@
 # lead_classifier/process_leads.py
+import time
+
 from sheets_client import get_unprocessed_rows, write_classification
 from classifier import classify_lead
 
 
-def process_all_leads(worksheet, client) -> dict:
+def process_all_leads(worksheet, client, delay_seconds: float = 0) -> dict:
     processed = 0
     skipped = 0
-    for row_index, row in get_unprocessed_rows(worksheet):
+    for i, (row_index, row) in enumerate(get_unprocessed_rows(worksheet)):
+        if i > 0 and delay_seconds:
+            time.sleep(delay_seconds)
         try:
             result = classify_lead(
                 client,
@@ -33,5 +37,6 @@ if __name__ == "__main__":
     genai.configure(api_key=config.gemini_api_key)
     # Free-tier model at aistudio.google.com — check current free models if this errors.
     client = genai.GenerativeModel("gemini-2.5-flash")
-    stats = process_all_leads(worksheet, client)
+    # Free tier is rate-limited (observed: 5 requests/min) — space calls out to avoid 429s.
+    stats = process_all_leads(worksheet, client, delay_seconds=13)
     print(f"Done. Processed: {stats['processed']}, Skipped: {stats['skipped']}")
