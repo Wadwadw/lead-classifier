@@ -1,0 +1,35 @@
+# lead_classifier/process_leads.py
+from sheets_client import get_unprocessed_rows, write_classification
+from classifier import classify_lead
+
+
+def process_all_leads(worksheet, client) -> dict:
+    processed = 0
+    skipped = 0
+    for row_index, row in get_unprocessed_rows(worksheet):
+        try:
+            result = classify_lead(
+                client,
+                name=row.get("Name", ""),
+                company=row.get("Company", ""),
+                query=row.get("Query", ""),
+            )
+        except Exception as exc:
+            print(f"Skipping row {row_index} ({row.get('Name', '?')}): {exc}")
+            skipped += 1
+            continue
+        write_classification(worksheet, row_index, result["industry"], result["priority"])
+        processed += 1
+    return {"processed": processed, "skipped": skipped}
+
+
+if __name__ == "__main__":
+    from anthropic import Anthropic
+    from config import load_config
+    from sheets_client import get_worksheet
+
+    config = load_config()
+    worksheet = get_worksheet(config.google_creds_path, config.sheet_id)
+    client = Anthropic(api_key=config.anthropic_api_key)
+    stats = process_all_leads(worksheet, client)
+    print(f"Done. Processed: {stats['processed']}, Skipped: {stats['skipped']}")
