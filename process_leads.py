@@ -24,12 +24,14 @@ def process_all_leads(worksheet, client) -> dict:
 
 
 if __name__ == "__main__":
-    from anthropic import Anthropic
+    import google.generativeai as genai
     from config import load_config
     from sheets_client import get_worksheet
 
     config = load_config()
     worksheet = get_worksheet(config.google_creds_path, config.sheet_id)
-    client = Anthropic(api_key=config.anthropic_api_key)
+    genai.configure(api_key=config.gemini_api_key)
+    # Free-tier model at aistudio.google.com — check current free models if this errors.
+    client = genai.GenerativeModel("gemini-2.5-flash")
     stats = process_all_leads(worksheet, client)
     print(f"Done. Processed: {stats['processed']}, Skipped: {stats['skipped']}")

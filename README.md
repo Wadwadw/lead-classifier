@@ -1,13 +1,13 @@
 # AI Lead Classifier
 
 Reads leads from a Google Sheet, classifies each by industry and sales
-priority using the Claude API, and writes the results back into the sheet.
+priority using the Google Gemini API, and writes the results back into the sheet.
 
 ## Setup
 
 1. Create a project-local venv and run `pip install -r requirements.txt`
 2. Copy `.env.example` to `.env` and fill in:
-   - `ANTHROPIC_API_KEY` — from console.anthropic.com
+   - `GEMINI_API_KEY` — from aistudio.google.com/apikey (free tier, no card required)
    - `GOOGLE_CREDS_PATH` — path to a Google service-account JSON key
    - `SHEET_ID` — the Google Sheet ID from its URL
 3. Create a Google Sheet with header row: `Name | Company | Query | Industry | Priority`
@@ -22,8 +22,11 @@ python process_leads.py        # classify all unprocessed rows
 
 Re-running `process_leads.py` is safe — already-classified rows are skipped.
 
-The default model is `claude-opus-4-8`. If cost matters for a high-volume run
-(~100 leads), swap it for `claude-haiku-4-5` in `classifier.py`.
+The default model is `gemini-2.5-flash` (free tier). For paid client work,
+`classifier.py` and `process_leads.py`'s `__main__` block can be swapped to
+call Claude (`claude-opus-4-8` or the cheaper `claude-haiku-4-5`) or any
+other LLM API instead — the rest of the pipeline (Sheets I/O, error
+isolation, demo data) is provider-agnostic.
 
 ## Tests
 
