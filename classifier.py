@@ -23,4 +23,6 @@ def classify_lead(client, name: str, company: str, query: str) -> dict:
     result = json.loads(text)
     if result.get("priority") not in VALID_PRIORITIES:
         raise ValueError(f"invalid priority from model: {result.get('priority')!r}")
+    if not isinstance(result.get("industry"), str) or not result.get("industry").strip():
+        raise ValueError(f"invalid industry from model: {result.get('industry')!r}")
     return result

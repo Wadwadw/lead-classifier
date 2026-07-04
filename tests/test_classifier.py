@@ -38,3 +38,13 @@ def test_classify_lead_rejects_invalid_priority():
 
     with pytest.raises(ValueError):
         classify_lead(client, name="Bob", company="Beta", query="q")
+
+
+def test_classify_lead_rejects_missing_industry():
+    client = MagicMock()
+    client.messages.create.return_value = _fake_response(
+        {"priority": "high"}  # missing industry key
+    )
+
+    with pytest.raises(ValueError):
+        classify_lead(client, name="Charlie", company="Gamma", query="q")
